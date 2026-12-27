@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gym Booking">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230bb99a'/%3E%3Cpath d='M20 27c0-8 5-13 12-13s12 5 12 13' fill='none' stroke='white' stroke-width='5' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='41' r='16' fill='white'/%3E%3C/svg%3E">
+<title>My Bookings</title>
+<style>
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#eef2f5;color:#111;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.5}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid #e3e8ec}
+.header-in{position:relative;max-width:430px;margin:0 auto;height:64px;display:flex;align-items:center;justify-content:center;padding:0 16px}
+.header-in h1{font-size:20px;line-height:24px;font-weight:700;margin:0}
+.icon-btn{position:absolute;width:44px;height:44px;border:0;border-radius:50%;background:#f4f6f7;display:flex;align-items:center;justify-content:center;padding:0}
+.icon-btn.left{left:16px}.icon-btn.right{right:16px}
+main{max-width:430px;margin:0 auto;padding:16px 16px 40px}
+.pills{display:flex;gap:10px}
+.pill{height:46px;min-width:0;border-radius:999px;font-size:16px;font-weight:600;border:1px solid #dde3e7;background:#f8f9fa;color:#3f4448;padding:0 6px}
+.pill[aria-selected="true"]{background:#0bb99a;border-color:#0bb99a;color:#fff}
+.pill.amen{flex:1.18}.pill.cls{flex:.95}.pill.sub{flex:1.32}
+.section{margin:20px 0 12px;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;color:#7b8289}
+.stack{display:flex;flex-direction:column;gap:16px}
+.card{background:#fff;border-radius:4px;padding:18px;box-shadow:0 1px 3px rgba(20,40,50,.10)}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.card h3{margin:0;font-size:20px;line-height:24px;font-weight:600;color:#6e7378}
+.rows{margin-top:9px;display:flex;flex-direction:column;gap:7px}
+.row{display:flex;align-items:center;gap:10px;margin:0;font-size:16px;line-height:20px;color:#a3a8ad}
+.row svg{width:18px;height:18px;flex:0 0 auto}
+.row span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile{width:72px;height:72px;flex:0 0 auto;border-radius:3px;background:#f6f0fa;display:flex;align-items:center;justify-content:center}
+.card-foot{margin-top:16px;padding-top:16px;border-top:1px solid #e8ecef;display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.status{margin:0;white-space:nowrap;font-size:18px;line-height:22px;font-weight:600}
+.status-sub{margin:3px 0 0;white-space:nowrap;font-size:15px;line-height:19px;color:#b2b7bc}
+.primary{height:44px;min-width:110px;border-radius:3px;border:1.5px solid #0aa88f;background:#fff;padding:0 16px;font-size:16px;font-weight:600;color:#079e86}
+.links{margin-top:2px;display:flex;align-items:center;justify-content:flex-end;gap:4px;font-size:13px;color:#9aa0a6}
+.links button{border:0;background:none;color:#9aa0a6;font-size:13px;font-weight:500;min-height:36px;padding:0 6px}
+.links .danger{color:#ef5350;font-weight:600}
+.panel{margin-top:16px}
+.panel h2{margin:0;font-size:15px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;color:#7b8289}
+.panel p{margin:4px 0 0;font-size:14px;line-height:18px;color:#9aa0a6}
+.days{margin-top:12px;display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{min-height:58px;border:1px solid #e3e8ec;border-radius:4px;background:#fff;color:#333;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 0}
+.day.confirmed{background:#0bb99a;border-color:#0bb99a;color:#fff}
+.day.tomorrow{outline:2px solid #0bb99a;outline-offset:-2px}
+.day .dow{font-size:10px;font-weight:600;text-transform:uppercase;opacity:.75}
+.day .dom{font-size:16px;font-weight:700;line-height:20px}
+.day .mark{font-size:11px;font-weight:600;line-height:14px;color:#b2b7bc}
+.day.confirmed .mark{color:#fff}.day.cancelled .mark{color:#ef5350}
+form.settings{margin-top:20px;padding-top:16px;border-top:1px solid #e8ecef}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+label{font-size:14px;font-weight:500;color:#333}
+label.wide{grid-column:span 2}
+input{margin-top:4px;height:44px;width:100%;border-radius:3px;border:1px solid #dde3e7;background:#fff;padding:0 12px;font-size:16px;color:#333;font-family:inherit}
+.save{margin-top:16px;height:44px;width:100%;border:0;border-radius:3px;background:#0bb99a;color:#fff;font-size:16px;font-weight:600}
+.download{margin-top:20px;padding-top:16px;border-top:1px solid #e8ecef}
+.download-btn{margin-top:12px;height:44px;width:100%;border-radius:3px;border:1.5px solid #0aa88f;background:#fff;color:#079e86;font-size:16px;font-weight:600}
+.empty-title{margin:0;font-size:16px;font-weight:500;color:#6e7378}
+.empty-sub{margin:4px 0 0;font-size:15px;color:#b2b7bc}
+#toast{position:fixed;left:50%;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);z-index:30;width:max-content;max-width:calc(100vw - 32px);background:#2f3336;color:#fff;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:500;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18);display:none}
+@media (max-width:360px){.status{font-size:16px}.primary{min-width:100px;padding:0 10px}.pill{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="header-in">
+    <button class="icon-btn left" id="backBtn" aria-label="Back to bookings">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#111" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <h1>My Bookings</h1>
+    <button class="icon-btn right" id="menuBtn" aria-label="More options: next 7 days and default slot" aria-expanded="false">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="#111" aria-hidden="true"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
+    </button>
+  </div>
+</header>
+
+<main>
+  <div class="pills" role="tablist" aria-label="Booking type">
+    <button class="pill amen" role="tab" data-tab="amenities" aria-selected="true">Amenities</button>
+    <button class="pill cls" role="tab" data-tab="classes" aria-selected="false">Classes</button>
+    <button class="pill sub" role="tab" data-tab="subscription" aria-selected="false">Subscription</button>
+  </div>
+
+  <section class="card panel" id="menuPanel" hidden>
+    <h2>Next 7 days</h2>
+    <p id="weekSummary"></p>
+    <div class="days" id="days"></div>
+
+    <form class="settings" id="settingsForm">
+      <h2>Default slot</h2>
+      <p>Used when you book a new day. Existing bookings keep their own details.</p>
+      <div class="grid">
+        <label>Start time<input type="time" id="setStart" aria-label="Default start time"></label>
+        <label>End time<input type="time" id="setEnd" aria-label="Default end time"></label>
+        <label class="wide">Location<input type="text" id="setLocation" aria-label="Default location"></label>
+        <label class="wide">Name on booking<input type="text" id="setPerson" aria-label="Name on booking"></label>
+      </div>
+      <button class="save" type="submit">Save default slot</button>
+    </form>
+
+    <div class="download">
+      <h2>Use outside this app</h2>
+      <p>Download this page as one file, then open it in Safari or Chrome and use Share → Add to Home Screen. It opens on its own, works offline, and saves bookings on that device.</p>
+      <button class="download-btn" id="downloadBtn" type="button">Download gym-booking.html</button>
+    </div>
+  </section>
+
+  <div id="content"></div>
+</main>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+"use strict";
+var KEY="gym-booking-standalone-v1";
+var DEFAULTS={startTime:"11:00",endTime:"12:00",location:"Club House FitnessFloor",person:"Kuwer B"};
+function seed(){
+  return {
+    settings:Object.assign({},DEFAULTS),
+    bookings:[
+      {id:1,date:"2026-12-26",startTime:"11:00",endTime:"12:00",location:DEFAULTS.location,person:DEFAULTS.person,status:"confirmed"},
+      {id:2,date:"2026-12-25",startTime:"11:00",endTime:"12:00",location:DEFAULTS.location,person:DEFAULTS.person,status:"cancelled"},
+      {id:3,date:"2026-12-24",startTime:"11:00",endTime:"12:00",location:DEFAULTS.location,person:DEFAULTS.person,status:"confirmed"},
+      {id:4,date:"2026-12-22",startTime:"11:00",endTime:"12:00",location:DEFAULTS.location,person:DEFAULTS.person,status:"confirmed"},
+      {id:5,date:"2026-12-17",startTime:"11:00",endTime:"12:00",location:DEFAULTS.location,person:DEFAULTS.person,status:"cancelled"}
+    ],
+    nextId:6
+  };
+}
+function load(){
+  try{
+    var raw=localStorage.getItem(KEY);
+    if(!raw) return seed();
+    var data=JSON.parse(raw);
+    if(!data||!Array.isArray(data.bookings)||!data.settings) return seed();
+    return data;
+  }catch(e){ return seed(); }
+}
+var state=load();
+var tab="amenities", menuOpen=false, confirmDeleteId=null, toastTimer=null;
+
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} }
+save();
+
+/* dates — local calendar, YYYY-MM-DD */
+function dateKey(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function parseKey(k){return new Date(k+"T00:00:00");}
+function addDays(k,n){var d=parseKey(k);d.setDate(d.getDate()+n);return dateKey(d);}
+function todayKey(){return dateKey(new Date());}
+function formatCardDate(k){var d=parseKey(k);return d.getDate()+" "+d.toLocaleDateString("en-IN",{month:"short"})+", "+d.getFullYear();}
+function formatLongDate(k){return parseKey(k).toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"short"});}
+function weekdayShort(k){return parseKey(k).toLocaleDateString("en-IN",{weekday:"short"});}
+function formatTime(hhmm){var p=String(hhmm).split(":"),h=Number(p[0]||0),m=p[1]||"00";return (h%12===0?12:h%12)+":"+m+" "+(h>=12?"PM":"AM");}
+function formatSlot(s,e){return formatTime(s)+" - "+formatTime(e);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+function toast(msg){
+  var el=document.getElementById("toast");
+  el.textContent=msg; el.style.display="block";
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){el.style.display="none";},3200);
+}
+function byDateMap(){var m={};state.bookings.forEach(function(b){m[b.date]=b;});return m;}
+
+function upsert(date,startTime,endTime,status){
+  var existing=state.bookings.find(function(b){return b.date===date;});
+  if(existing){existing.startTime=startTime;existing.endTime=endTime;existing.status=status;}
+  else state.bookings.push({id:state.nextId++,date:date,startTime:startTime,endTime:endTime,location:state.settings.location,person:state.settings.person,status:status});
+  save();
+}
+
+var ICONS={
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  cal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="8" cy="14.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="14.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="14.5" r="1.1" fill="currentColor" stroke="none"/></svg>',
+  pin:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5Z"/></svg>',
+  person:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c1.4-3.4 4-5 7-5s5.6 1.6 7 5Z"/></svg>',
+  kb:'<svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><path d="M20 26c0-8 5-13 12-13s12 5 12 13" fill="none" stroke="#5b5f8a" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="40" r="17" fill="#a78bda"/><path d="M35 30 L27 42 h5 L29 51 L39 38 h-5.5 Z" fill="#ff9d5c"/></svg>'
+};
+
+function cardHTML(o){
+  var statusText=o.status==="confirmed"?"Booking confirmed":o.status==="cancelled"?"Booking cancelled":"Not booked yet";
+  var statusSub=o.status==="confirmed"?"Booking is confirmed":o.status==="cancelled"?"Booking is cancelled":"Booking is not confirmed";
+  var color=o.status==="confirmed"?"#1db39b":o.status==="cancelled"?"#ef5350":"#6e7378";
+  var links="";
+  if(o.showCancel||o.id!=null){
+    if(confirmDeleteId===o.id){
+      links='<div class="links"><span>Remove?</span>'
+        +'<button type="button" class="danger" data-act="delete" data-id="'+o.id+'" aria-label="Confirm remove booking '+esc(formatCardDate(o.date))+'">Remove</button>'
+        +'<button type="button" data-act="keep" aria-label="Keep booking record">Keep</button></div>';
+    }else{
+      links='<div class="links">'
+        +(o.showCancel?'<button type="button" data-act="cancel" data-id="'+o.id+'" aria-label="Cancel booking for '+esc(formatCardDate(o.date))+'">Cancel</button>':"")
+        +(o.id!=null?'<button type="button" data-act="ask-delete" data-id="'+o.id+'" aria-label="Remove booking record '+esc(formatCardDate(o.date))+'">Remove</button>':"")
+        +'</div>';
+    }
+  }
+  return '<article class="card"><div class="card-top"><div style="min-width:0"><h3>Gym</h3><div class="rows">'
+    +'<p class="row">'+ICONS.clock+'<span>'+esc(formatSlot(o.startTime,o.endTime))+'</span></p>'
+    +'<p class="row">'+ICONS.cal+'<span>'+esc(formatCardDate(o.date))+'</span></p>'
+    +'<p class="row">'+ICONS.pin+'<span>'+esc(o.location)+'</span></p>'
+    +'<p class="row">'+ICONS.person+'<span>'+esc(o.person)+'</span></p>'
+    +'</div></div><div class="tile">'+ICONS.kb+'</div></div>'
+    +'<div class="card-foot"><div style="min-width:0"><p class="status" style="color:'+color+'">'+statusText+'</p>'
+    +'<p class="status-sub">'+statusSub+'</p></div>'
+    +'<div style="flex:0 0 auto"><button type="button" class="primary" data-act="'+o.primaryAct+'"'+(o.id!=null?' data-id="'+o.id+'"':"")+' aria-label="'+esc(o.primaryAria)+'">'+esc(o.primaryLabel)+'</button>'
+    +links+'</div></div></article>';
+}
+
+function bookingCard(b,today){
+  var futureCancelled=b.status==="cancelled"&&b.date>today;
+  return cardHTML({
+    id:b.id,date:b.date,startTime:b.startTime,endTime:b.endTime,location:b.location,person:b.person,status:b.status,
+    primaryLabel:"Book Again",primaryAct:futureCancelled?"rebook":"book-again",
+    primaryAria:futureCancelled?"Re-book "+formatCardDate(b.date):"Book again like "+formatCardDate(b.date),
+    showCancel:b.status==="confirmed"&&b.date>=today
+  });
+}
+
+function renderMenu(){
+  var panel=document.getElementById("menuPanel");
+  panel.hidden=!menuOpen;
+  document.getElementById("menuBtn").setAttribute("aria-expanded",String(menuOpen));
+  if(!menuOpen) return;
+  var today=todayKey(), tomorrow=addDays(today,1), map=byDateMap();
+  var dow=(parseKey(today).getDay()+6)%7, weekStart=addDays(today,-dow), weekEnd=addDays(weekStart,6);
+  var bookedThisWeek=state.bookings.filter(function(b){return b.status==="confirmed"&&b.date>=weekStart&&b.date<=weekEnd;}).length;
+  var next=state.bookings.filter(function(b){return b.status==="confirmed"&&b.date>=today;})
+    .sort(function(a,b){return a.date<b.date?-1:1;})[0];
+  document.getElementById("weekSummary").textContent=
+    "Tap a day to book or cancel. Booked this week: "+bookedThisWeek+
+    (next?" · Next: "+formatCardDate(next.date)+" "+formatSlot(next.startTime,next.endTime):" · No upcoming booking");
+  var html="";
+  for(var i=0;i<7;i++){
+    var date=addDays(today,i), b=map[date];
+    var confirmed=b&&b.status==="confirmed", cancelled=b&&b.status==="cancelled";
+    html+='<button type="button" class="day'+(confirmed?" confirmed":"")+(cancelled?" cancelled":"")+(date===tomorrow?" tomorrow":"")+'" data-day="'+date+'" aria-pressed="'+!!confirmed+'" aria-label="'+esc((confirmed?"Cancel booking ":"Book ")+formatLongDate(date))+'">'
+      +'<span class="dow">'+(date===today?"Today":weekdayShort(date))+'</span>'
+      +'<span class="dom">'+parseKey(date).getDate()+'</span>'
+      +'<span class="mark">'+(confirmed?"✓":cancelled?"✕":"—")+'</span></button>';
+  }
+  document.getElementById("days").innerHTML=html;
+}
+
+function render(){
+  document.querySelectorAll(".pill").forEach(function(p){
+    p.setAttribute("aria-selected",String(p.getAttribute("data-tab")===tab));
+  });
+  renderMenu();
+  var content=document.getElementById("content");
+  if(tab!=="amenities"){
+    var label=tab==="classes"?"Classes":"Subscription";
+    content.innerHTML='<p class="section">'+label+'</p><div class="card"><p class="empty-title">No '+(tab==="classes"?"class":"subscription")+' bookings</p><p class="empty-sub">Your gym bookings are under Amenities.</p></div>';
+    return;
+  }
+  var today=todayKey(), tomorrow=addDays(today,1), map=byDateMap();
+  var tomorrowBooking=map[tomorrow];
+  var upcomingOthers=state.bookings.filter(function(b){return b.date>=today&&b.date!==tomorrow;})
+    .sort(function(a,b){return a.date<b.date?-1:1;});
+  var past=state.bookings.filter(function(b){return b.date<today;})
+    .sort(function(a,b){return a.date>b.date?-1:1;});
+
+  var upcoming;
+  if(tomorrowBooking) upcoming=bookingCard(tomorrowBooking,today);
+  else upcoming=cardHTML({
+    id:null,date:tomorrow,startTime:state.settings.startTime,endTime:state.settings.endTime,
+    location:state.settings.location,person:state.settings.person,status:"not-booked",
+    primaryLabel:"Mark Booked",primaryAct:"mark-tomorrow",
+    primaryAria:"Mark tomorrow "+formatCardDate(tomorrow)+" booked",showCancel:false
+  });
+  upcoming+=upcomingOthers.map(function(b){return bookingCard(b,today);}).join("");
+
+  content.innerHTML='<p class="section">Upcoming bookings</p><div class="stack">'+upcoming+'</div>'
+    +'<p class="section">Past bookings</p>'
+    +(past.length?'<div class="stack">'+past.map(function(b){return bookingCard(b,today);}).join("")+'</div>'
+                  :'<div class="card" style="font-size:15px;color:#9aa0a6">No past bookings yet.</div>');
+}
+
+/* actions */
+function findById(id){return state.bookings.find(function(b){return b.id===Number(id);});}
+
+document.getElementById("content").addEventListener("click",function(e){
+  var btn=e.target.closest("button[data-act]"); if(!btn) return;
+  var act=btn.getAttribute("data-act"), b=findById(btn.getAttribute("data-id"));
+  var today=todayKey(), tomorrow=addDays(today,1), map=byDateMap();
+  if(act==="mark-tomorrow"){
+    upsert(tomorrow,state.settings.startTime,state.settings.endTime,"confirmed");
+    toast("Tomorrow booked · "+formatCardDate(tomorrow)+" · "+formatSlot(state.settings.startTime,state.settings.endTime));
+  }else if(act==="book-again"&&b){
+    var date=tomorrow;
+    while(map[date]&&map[date].status==="confirmed") date=addDays(date,1);
+    upsert(date,b.startTime,b.endTime,"confirmed");
+    toast("Booked "+formatCardDate(date)+" · "+formatSlot(b.startTime,b.endTime));
+  }else if(act==="rebook"&&b){
+    b.status="confirmed"; save();
+    toast(formatCardDate(b.date)+" is booked again.");
+  }else if(act==="cancel"&&b){
+    b.status="cancelled"; save();
+    toast(formatCardDate(b.date)+" marked cancelled.");
+  }else if(act==="ask-delete"&&b){
+    confirmDeleteId=b.id;
+  }else if(act==="keep"){
+    confirmDeleteId=null;
+  }else if(act==="delete"&&b){
+    state.bookings=state.bookings.filter(function(x){return x.id!==b.id;});
+    confirmDeleteId=null; save();
+    toast("Booking record removed.");
+  }
+  render();
+});
+
+document.getElementById("days").addEventListener("click",function(e){
+  var btn=e.target.closest("button[data-day]"); if(!btn) return;
+  var date=btn.getAttribute("data-day"), existing=byDateMap()[date];
+  if(existing&&existing.status==="confirmed"){
+    existing.status="cancelled"; save();
+    toast(formatCardDate(date)+" marked cancelled.");
+  }else if(existing){
+    existing.status="confirmed"; save();
+    toast(formatCardDate(date)+" is booked again.");
+  }else{
+    upsert(date,state.settings.startTime,state.settings.endTime,"confirmed");
+    toast("Booked "+formatCardDate(date)+" · "+formatSlot(state.settings.startTime,state.settings.endTime));
+  }
+  render();
+});
+
+document.querySelectorAll(".pill").forEach(function(p){
+  p.addEventListener("click",function(){tab=p.getAttribute("data-tab");render();});
+});
+
+document.getElementById("backBtn").addEventListener("click",function(){
+  tab="amenities"; menuOpen=false; render();
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+
+document.getElementById("menuBtn").addEventListener("click",function(){
+  menuOpen=!menuOpen;
+  if(menuOpen){
+    document.getElementById("setStart").value=state.settings.startTime;
+    document.getElementById("setEnd").value=state.settings.endTime;
+    document.getElementById("setLocation").value=state.settings.location;
+    document.getElementById("setPerson").value=state.settings.person;
+  }
+  render();
+});
+
+document.getElementById("settingsForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var s=document.getElementById("setStart").value, en=document.getElementById("setEnd").value;
+  var loc=document.getElementById("setLocation").value.trim(), per=document.getElementById("setPerson").value.trim();
+  if(!s||!en||!loc||!per){toast("Fill in every field, then save.");return;}
+  if(en<=s){toast("End time must be after start time.");return;}
+  state.settings={startTime:s,endTime:en,location:loc,person:per};
+  save(); render(); toast("Default slot saved.");
+});
+
+document.getElementById("downloadBtn").addEventListener("click",function(){
+  var clone=document.documentElement.cloneNode(true);
+  var panel=clone.querySelector("#menuPanel"); if(panel) panel.setAttribute("hidden","");
+  var content=clone.querySelector("#content"); if(content) content.innerHTML="";
+  var days=clone.querySelector("#days"); if(days) days.innerHTML="";
+  var toastEl=clone.querySelector("#toast"); if(toastEl){toastEl.textContent="";toastEl.removeAttribute("style");}
+  var html="<!doctype html>\n"+clone.outerHTML;
+  var blob=new Blob([html],{type:"text/html"});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement("a");
+  a.href=url; a.download="gym-booking.html";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+  toast("Downloaded gym-booking.html — open it in your browser, then Add to Home Screen.");
+});
+
+render();
+})();
+</script>
+</body>
+</html>
