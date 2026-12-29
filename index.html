@@ -66,6 +66,19 @@ input{margin-top:4px;height:44px;width:100%;border-radius:3px;border:1px solid #
 .empty-title{margin:0;font-size:16px;font-weight:500;color:#6e7378}
 .empty-sub{margin:4px 0 0;font-size:15px;color:#b2b7bc}
 #toast{position:fixed;left:50%;bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);z-index:30;width:max-content;max-width:calc(100vw - 32px);background:#2f3336;color:#fff;border-radius:999px;padding:10px 16px;font-size:14px;font-weight:500;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.18);display:none}
+#confirmScreen{position:fixed;inset:0;z-index:50;background:#fff;overflow:auto;display:none}
+#confirmScreen.open{display:block}
+.confirm-head{max-width:430px;margin:0 auto;height:64px;display:flex;align-items:center;gap:18px;padding:0 18px;font-size:20px;color:#333}
+.confirm-head button{border:0;background:none;font-size:28px;line-height:1;padding:8px}
+.confirm-hero{background:#0bb99a;color:#fff;text-align:center;padding:92px 20px 96px}
+.confirm-check{width:112px;height:112px;margin:0 auto 26px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#0bb99a;font-size:64px;font-weight:700}
+.confirm-hero h2{margin:0;font-size:28px}
+.confirm-hero p{margin:10px 0 0;font-size:17px}
+.confirm-wrap{max-width:430px;margin:-58px auto 0;padding:0 16px 120px}
+.confirm-card{background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.12);padding:20px;position:relative}
+.confirm-card h3{margin:0 0 14px;font-size:20px;color:#333}
+.confirm-row{color:#777;font-size:16px;margin:9px 0}
+.view-btn{position:fixed;left:16px;right:16px;bottom:28px;max-width:398px;margin:auto;height:54px;background:#fff;border:1.5px solid #0bb99a;border-radius:4px;color:#079e86;font-size:17px;font-weight:600}
 @media (max-width:360px){.status{font-size:16px}.primary{min-width:100px;padding:0 10px}.pill{font-size:14px}}
 </style>
 </head>
@@ -115,6 +128,12 @@ input{margin-top:4px;height:44px;width:100%;border-radius:3px;border:1px solid #
 
   <div id="content"></div>
 </main>
+<section id="confirmScreen" aria-label="Booking confirmed">
+<div class="confirm-head"><button id="confirmBack" aria-label="Back">←</button><span>Booking</span></div>
+<div class="confirm-hero"><div class="confirm-check">✓</div><h2>Booking confirmed</h2><p>You can find it in My Bookings</p></div>
+<div class="confirm-wrap"><div class="confirm-card"><div class="tile" style="position:absolute;right:18px;top:18px"><svg viewBox="0 0 64 64" width="52" height="52"><path d="M20 26c0-8 5-13 12-13s12 5 12 13" fill="none" stroke="#5b5f8a" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="40" r="17" fill="#a78bda"/><path d="M35 30 L27 42 h5 L29 51 L39 38 h-5.5 Z" fill="#ff9d5c"/></svg></div><h3>GYM</h3><div id="confirmDetails"></div></div></div>
+<button class="view-btn" id="viewBookings">View my bookings</button>
+</section>
 <div id="toast" role="status"></div>
 
 <script>
@@ -162,6 +181,11 @@ function formatTime(hhmm){var p=String(hhmm).split(":"),h=Number(p[0]||0),m=p[1]
 function formatSlot(s,e){return formatTime(s)+" - "+formatTime(e);}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 
+function showConfirm(date,start,end,loc){
+ document.getElementById("confirmDetails").innerHTML='<p class="confirm-row">◷&nbsp; '+esc(formatSlot(start,end))+'</p><p class="confirm-row">▦&nbsp; '+esc(formatCardDate(date))+'</p><p class="confirm-row">⌖&nbsp; '+esc(loc.replace("Club House FitnessFloor","Club House, FitnessFloor"))+'</p><p class="confirm-row">▤&nbsp; ₹25.00</p><p class="confirm-row">●</p>';
+ document.getElementById("confirmScreen").classList.add("open"); window.scrollTo(0,0);
+}
+function hideConfirm(){document.getElementById("confirmScreen").classList.remove("open");}
 function toast(msg){
   var el=document.getElementById("toast");
   el.textContent=msg; el.style.display="block";
@@ -292,15 +316,15 @@ document.getElementById("content").addEventListener("click",function(e){
   var today=todayKey(), tomorrow=addDays(today,1), map=byDateMap();
   if(act==="mark-tomorrow"){
     upsert(tomorrow,state.settings.startTime,state.settings.endTime,"confirmed");
-    toast("Tomorrow booked · "+formatCardDate(tomorrow)+" · "+formatSlot(state.settings.startTime,state.settings.endTime));
+    showConfirm(tomorrow,state.settings.startTime,state.settings.endTime,state.settings.location);
   }else if(act==="book-again"&&b){
     var date=tomorrow;
     while(map[date]&&map[date].status==="confirmed") date=addDays(date,1);
     upsert(date,b.startTime,b.endTime,"confirmed");
-    toast("Booked "+formatCardDate(date)+" · "+formatSlot(b.startTime,b.endTime));
+    showConfirm(date,b.startTime,b.endTime,b.location);
   }else if(act==="rebook"&&b){
     b.status="confirmed"; save();
-    toast(formatCardDate(b.date)+" is booked again.");
+    showConfirm(b.date,b.startTime,b.endTime,b.location);
   }else if(act==="cancel"&&b){
     b.status="cancelled"; save();
     toast(formatCardDate(b.date)+" marked cancelled.");
@@ -378,6 +402,8 @@ document.getElementById("downloadBtn").addEventListener("click",function(){
   toast("Downloaded gym-booking.html — open it in your browser, then Add to Home Screen.");
 });
 
+document.getElementById("viewBookings").addEventListener("click",hideConfirm);
+document.getElementById("confirmBack").addEventListener("click",hideConfirm);
 render();
 })();
 </script>
