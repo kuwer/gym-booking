@@ -319,8 +319,8 @@ document.getElementById("content").addEventListener("click",function(e){
     upsert(tomorrow,state.settings.startTime,state.settings.endTime,"confirmed");
     showConfirm(tomorrow,state.settings.startTime,state.settings.endTime,state.settings.location);
   }else if(act==="book-again"&&b){
-    upsert(tomorrow,b.startTime,b.endTime,"confirmed");
-    showConfirm(tomorrow,b.startTime,b.endTime,b.location);
+    upsert(b.date,b.startTime,b.endTime,"confirmed");
+    showConfirm(b.date,b.startTime,b.endTime,b.location);
   }else if(act==="rebook"&&b){
     b.status="confirmed"; save();
     showConfirm(b.date,b.startTime,b.endTime,b.location);
